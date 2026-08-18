@@ -8,6 +8,14 @@ class Auth extends BaseController
 {
     public function register()
     {
+        if (session()->get('loggedIn')) {
+            return match (session()->get('role')) {
+                'company' => redirect()->to('/company/dashboard'),
+                'admin'   => redirect()->to('/admin/dashboard'),
+                default   => redirect()->to('/student/dashboard'),
+            };
+        }
+
         return view('auth/register', [
             'validation' => session()->getFlashdata('validation'),
         ]);
@@ -41,6 +49,14 @@ class Auth extends BaseController
 
     public function login()
     {
+        if (session()->get('loggedIn')) {
+            return match (session()->get('role')) {
+                'company' => redirect()->to('/company/dashboard'),
+                'admin'   => redirect()->to('/admin/dashboard'),
+                default   => redirect()->to('/student/dashboard'),
+            };
+        }
+
         return view('auth/login');
     }
 

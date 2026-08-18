@@ -25,7 +25,11 @@ class Profile extends BaseController
     public function save()
     {
         $rules = [
-            'resume' => [
+            'phone'   => 'permit_empty|min_length[5]|max_length[15]',
+            'address' => 'permit_empty|max_length[1000]',
+            'skills'  => 'permit_empty|max_length[1000]',
+            'bio'     => 'permit_empty|max_length[5000]',
+            'resume'  => [
                 'label'  => 'Resume',
                 'rules'  => 'permit_empty|max_size[resume,2048]|ext_in[resume,pdf]|mime_in[resume,application/pdf]',
                 'errors' => [
@@ -37,9 +41,16 @@ class Profile extends BaseController
         ];
 
         if (! $this->validate($rules)) {
+            $error = $this->validator->getError('resume')
+                ?: $this->validator->getError('phone')
+                ?: $this->validator->getError('address')
+                ?: $this->validator->getError('skills')
+                ?: $this->validator->getError('bio')
+                ?: 'Please check the form and try again.';
+
             return redirect()->back()
                 ->withInput()
-                ->with('error', $this->validator->getError('resume') ?: 'Invalid resume file uploaded.');
+                ->with('error', $error);
         }
 
         $model = new StudentModel();
@@ -71,6 +82,6 @@ class Profile extends BaseController
             $model->insert($data);
         }
 
-        return redirect()->to('/student/profile');
+        return redirect()->to('/student/profile')->with('success', 'Profile updated successfully.');
     }
 }
