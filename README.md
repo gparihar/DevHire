@@ -94,3 +94,9 @@ public/
 └── index.php
 
 tests/
+
+writable/
+
+composer.json
+composer.lock
+spark
